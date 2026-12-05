@@ -160,6 +160,41 @@
     });
   }
 
+  function renderWipArtwork() {
+    document.querySelectorAll("#decemberWipGrid .balance-card-top").forEach(function (top) {
+      var heading = top.querySelector("h3");
+      if (!heading || top.querySelector("img, .balance-art-placeholder")) return;
+      var name = heading.textContent.trim();
+      var variant = /^Hero /i.test(name) ? "HERO" : /^Evolved /i.test(name) ? "EVO" : "";
+      var base = name.replace(/^(Hero|Evolved) /i, "");
+      var card = cardMap[base.toLowerCase()];
+      var image = card && (variant === "HERO" ? card.heroImage : variant === "EVO" ? card.evoImage : card.i);
+      var placeholder = function () {
+        var node = document.createElement("div");
+        node.className = "balance-art-placeholder";
+        node.setAttribute("aria-hidden", "true");
+        node.textContent = "♛";
+        return node;
+      };
+      if (!image) {
+        top.prepend(placeholder());
+        return;
+      }
+      var url;
+      try { url = new URL(image, location.origin); } catch (_) { top.prepend(placeholder()); return; }
+      if (url.protocol !== "https:" && url.origin !== location.origin) {
+        top.prepend(placeholder());
+        return;
+      }
+      var img = document.createElement("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", function () { img.replaceWith(placeholder()); }, { once: true });
+      img.src = url.href;
+      top.prepend(img);
+    });
+  }
+
   function loadCardArt() {
     if (!document.getElementById("balanceGrid")) return;
 
@@ -180,9 +215,11 @@
         });
 
         renderChanges();
+        renderWipArtwork();
       })
       .catch(function () {
         renderChanges();
+        renderWipArtwork();
       });
   }
 
