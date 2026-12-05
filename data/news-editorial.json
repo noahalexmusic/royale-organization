@@ -1,0 +1,32 @@
+{
+  "/en/games/clashroyale/blog/release-notes/new-season-fight-the-holiday-spirit/": {
+    "publishedAt": "2026-12-01",
+    "headline": "December season introduces Barbarian King and Archer Queen Evolution",
+    "summary": "Barbarian King joins the Champion roster. Opposing card deployments build his rage, and his activated ability pulls nearby enemies together for an area attack. Players can earn him through the Attack the Halls reward track or the upgraded pass.\n\nArcher Queen becomes the first Champion with an Evolution. Her one-cycle upgrade adds two supporting archers, and her ability boosts the squad's attack speed while concealing it. Using her Evolution leaves one additional Wild Slot for another special card.\n\nC.H.A.O.S Draft is scheduled for December 7–21, followed by Legends of C.H.A.O.S through January 4. The new Legendary modifier combines earlier modifier effects for the first card selected.\n\nTRO analysis: Test the new Champion interactions and special-slot restrictions before committing to competitive decks."
+  },
+  "/en/games/clashroyale/blog/release-notes/merge-tactics-season-12/": {
+    "publishedAt": "2026-11-30",
+    "headline": "Merge Tactics introduces selectable quest rewards and Merge Tokens",
+    "summary": "The December 1 update restores dual-trait troops and adds Barbarian King as a Ruler. His troops gain cumulative movement and attack speed when he loses rounds, and he contributes to the Clan trait.\n\nMerge Tokens replace Ruler Cards. New Rulers cost 200 tokens and older ones cost 100; storage is capped at 200. Players earn tokens through Starsteel Road. Quest milestones now offer a choice between two rewards rather than a single random reward.\n\nTRO analysis: Choosing rewards to complement your current board should make adaptation more important than relying on a fixed opening strategy."
+  },
+  "/en/games/clashroyale/blog/news/end-of-support-ios-14-and-android-7/": {
+    "publishedAt": "2026-11-26",
+    "headline": "Clash Royale raises minimum mobile operating system requirements",
+    "summary": "Since the December 1 update, Clash Royale requires iOS 15 or newer on Apple devices and Android 8.0 or newer on Android devices. Supercell attributes the change to technical and performance limitations of older software.\n\nPlayers on unsupported systems should install a compatible operating system if their device allows it. Otherwise, they will need another compatible device. Link your game account to Supercell ID before transferring devices to protect your progress.\n\nTRO reminder: Check device compatibility before registering for competitive events."
+  },
+  "/en/games/clashroyale/blog/news/crown-series/": {
+    "publishedAt": "2026-11-25",
+    "headline": "Crown Series brings seasonal best-of-three competition",
+    "summary": "Players can enter Crown Series at Arena 17 with 6,000 trophies. Matches use best-of-three Duels, requiring three or four separate eight-card decks with no repeated cards across them.\n\nThe competition has 13 leagues. Placement considers Trophy Road, Ranked achievements and previous Crown Series results. Card-level limits range from 11 in the lowest leagues to 16 in the highest five leagues.\n\nTRO analysis: Prepare several distinct deck archetypes rather than relying on one ladder deck. Four decks provide more matchup options than the minimum three."
+  },
+  "/en/games/clashroyale/blog/release-notes/new-season-king-vs-king/": {
+    "publishedAt": "2026-10-27",
+    "headline": "November season expands Evolution and deck-building options",
+    "summary": "Giant Evolution creates a Rage trail after taking damage, supporting troops behind him. Mirror Evolution reproduces the previously played card in its evolved form, when one exists, at an additional level.\n\nThe King of Cards event runs November 9 through December 7, with rotating boosted win conditions and associated challenges. Giant and Mirror remain boosted throughout the season.\n\nTRO analysis: Use the event to practice unfamiliar win conditions and develop a wider competitive deck pool."
+  },
+  "/en/games/clashroyale/blog/release-notes/merge-tactics-season-11-november-changes/": {
+    "publishedAt": "2026-10-27",
+    "headline": "November Merge Tactics rotation increases round income",
+    "summary": "The October 27 rotation brings Super Hog Rider and Super Dark Prince into the troop pool, restoring the Rider trait. The first two Ruler Quest reward tiers change, while the third remains unchanged.\n\nRound income returns from four to five elixir. Shared-pool availability rises from four to eight copies for two-elixir troops and from four to six for three-elixir troops.\n\nTRO analysis: Greater early-round income and more available copies should create additional opportunities to develop upgraded troops. This is archived coverage of the November rules, not the current December rules."
+  }
+}
