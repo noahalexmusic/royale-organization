@@ -36,6 +36,16 @@ def discover(page):
         if re.fullmatch(r"/en/games/clashroyale/blog/(news|release-notes|community|esports)/[^/]+/?", parts.path):
             yield urllib.parse.urlunsplit(("https", "supercell.com", parts.path.rstrip("/") + "/", "", ""))
 
+def classify_balance(title, url):
+    label = title.lower().split("×")[0].strip()
+    if "merge tactics" in label or "balance" not in label:
+        return "unclassified"
+    if re.search(r"\b(final|finalized|confirmed)\b", label):
+        return "unclassified"
+    if re.search(r"\b(work[ -]in[ -]progress|wip|proposed|draft)\b", label):
+        return "provisional"
+    return "unclassified"
+
 def main():
     urls = list(dict.fromkeys(discover(fetch(ARCHIVE))))
     if not urls:
@@ -47,11 +57,14 @@ def main():
         title = " ".join(parser.value.split())
         if not title:
             raise RuntimeError("Missing article title; preserving existing data")
-        label = (title + " " + url).lower()
-        provisional = bool(re.search(r"work.in.progress|\bwip\b|proposed|draft", label))
         articles.append({"url": url, "title": title, "source": "Supercell",
-                         "balanceStatus": "provisional" if provisional and "balance" in label else "unclassified"})
-    payload = {"checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(), "articles": articles}
+                         "balanceStatus": classify_balance(title, url)})
+    payload = {"checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
+               "articles": articles,
+               "provisionalBalanceAnnouncements": [
+                   dict(article, notice="Provisional announcement; changes are subject to change. Check the official source for current status.")
+                   for article in articles if article["balanceStatus"] == "provisional"
+               ]}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     temporary = OUT.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
