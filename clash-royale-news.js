@@ -20,8 +20,8 @@
       const heading = document.createElement("h3");
       heading.textContent = entry.title.replace(/\s*×\s*Clash Royale\s*$/, "");
       const link = document.createElement("a");
-      link.href = url.href;
-      link.textContent = "Read on Supercell";
+      link.href = "/news-article.html?article=" + encodeURIComponent(url.pathname);
+      link.textContent = "Read article";
       card.append(label, heading, link);
       target.append(card);
       count++;
@@ -37,7 +37,10 @@
     if (!response.ok) throw new Error("Feed unavailable");
     const data = await response.json();
     if (!Array.isArray(data.articles) || !Array.isArray(data.provisionalBalanceAnnouncements)) throw new Error("Invalid feed");
-    render(grid, data.articles.filter(a => a && a.balanceStatus !== "provisional"), "No news available.");
+    const entries = data.articles.filter(a => a && a.balanceStatus !== "provisional");
+    const archive = document.getElementById("cr-news-archive");
+    render(grid, entries.slice(0, 6), "No news available.");
+    if (archive) render(archive, entries.slice(6), "No older articles available.");
     render(provisional, data.provisionalBalanceAnnouncements.filter(a => a && a.balanceStatus === "provisional"), "No explicitly provisional announcements found in the monitored Supercell archive. See the balance changes page for other sourced proposals.");
     const checked = new Date(data.checkedAt);
     status.textContent = Number.isFinite(checked.getTime()) ? "Last source check: " + checked.toLocaleString() : "Source check time unavailable.";
