@@ -44,7 +44,10 @@ def verified_article_links(page):
         if (
             parts.scheme == "https"
             and parts.netloc == "supercell.com"
-            and path.startswith("/en/games/clashroyale/blog/release-notes/")
+            and path.startswith((
+    "/en/games/clashroyale/blog/release-notes/",
+    "/en/games/clashroyale/blog/news/",
+))
             and "balance" in path
             and "merge-tactics" not in path
         ):
