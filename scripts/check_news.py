@@ -3,6 +3,7 @@ import datetime as dt
 import json
 from pathlib import Path
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
@@ -48,10 +49,22 @@ def classify_balance(title, url):
 
 def main():
     urls = list(dict.fromkeys(discover(fetch(ARCHIVE))))
+    if urls:
+        for page in range(2, 7):
+            try:
+                older = list(discover(fetch(f"{ARCHIVE}page/{page}/")))
+            except urllib.error.HTTPError as error:
+                if error.code == 404:
+                    break
+                raise
+            fresh = [url for url in dict.fromkeys(older) if url not in urls]
+            if not fresh:
+                break
+            urls.extend(fresh)
     if not urls:
         raise RuntimeError("No official news links discovered; preserving existing data")
     articles = []
-    for url in urls[:20]:
+    for url in urls[:36]:
         parser = Title()
         parser.feed(fetch(url))
         title = " ".join(parser.value.split())
