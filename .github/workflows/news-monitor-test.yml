@@ -1,0 +1,54 @@
+name: Test official Clash Royale news monitor
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate discovery and provisional classification
+        run: |
+          python -m py_compile scripts/check_news.py
+          python - <<'PY'
+          import scripts.check_news as news
+          import tempfile
+          import json
+          from pathlib import Path
+          url = news.ROOT + "/en/games/clashroyale/blog/news/wip-balance-changes/"
+          archive = f'<a href="{url}">News</a><a href="{url}">Duplicate</a><a href="https://example.org/en/games/clashroyale/blog/news/fake/">Fake</a>'
+          assert list(dict.fromkeys(news.discover(archive))) == [url]
+          with tempfile.TemporaryDirectory() as directory:
+              news.OUT = Path(directory) / "news.json"
+              news.fetch = lambda address: archive if address == news.ARCHIVE else "<title>WIP Balance Changes</title>"
+              news.main()
+              data = json.loads(news.OUT.read_text())
+              assert len(data["articles"]) == 1
+              assert data["articles"][0]["balanceStatus"] == "provisional"
+              before = news.OUT.read_bytes()
+              news.fetch = lambda address: "<html></html>"
+              try:
+                  news.main()
+              except RuntimeError:
+                  pass
+              else:
+                  raise AssertionError("Empty archive accepted")
+              assert news.OUT.read_bytes() == before
+          print("PASS: source filtering, deduplication, provisional classification, preservation")
+          PY
+      - name: Test live official news discovery
+        run: |
+          python scripts/check_news.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("data/clash-royale-news.json").read_text())
+          assert data["articles"]
+          for article in data["articles"]:
+              print(article["balanceStatus"], article["title"], article["url"])
+          PY
