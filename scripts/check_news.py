@@ -1,0 +1,76 @@
+"""Discover official news links without copying article bodies."""
+import datetime as dt
+import json
+from pathlib import Path
+import re
+import urllib.parse
+import urllib.request
+from html.parser import HTMLParser
+
+ROOT = "https://supercell.com"
+ARCHIVE = ROOT + "/en/games/clashroyale/blog/"
+OUT = Path("data/clash-royale-news.json")
+
+class Links(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls = []
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self.urls.extend(v for k, v in attrs if k == "href" and v)
+
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "TRO-news-monitor/1.0"})
+    with urllib.request.urlopen(request, timeout=25) as response:
+        if urllib.parse.urlsplit(response.geturl()).netloc != "supercell.com":
+            raise ValueError("Unexpected source domain")
+        return response.read().decode("utf-8", "replace")
+
+def discover(page):
+    parser = Links()
+    parser.feed(page)
+    for link in parser.urls:
+        parts = urllib.parse.urlsplit(urllib.parse.urljoin(ARCHIVE, link))
+        if parts.scheme != "https" or parts.netloc != "supercell.com":
+            continue
+        if re.fullmatch(r"/en/games/clashroyale/blog/(news|release-notes|community|esports)/[^/]+/?", parts.path):
+            yield urllib.parse.urlunsplit(("https", "supercell.com", parts.path.rstrip("/") + "/", "", ""))
+
+def main():
+    urls = list(dict.fromkeys(discover(fetch(ARCHIVE))))
+    if not urls:
+        raise RuntimeError("No official news links discovered; preserving existing data")
+    articles = []
+    for url in urls[:20]:
+        parser = Title()
+        parser.feed(fetch(url))
+        title = " ".join(parser.value.split())
+        if not title:
+            raise RuntimeError("Missing article title; preserving existing data")
+        label = (title + " " + url).lower()
+        provisional = bool(re.search(r"work.in.progress|\bwip\b|proposed|draft", label))
+        articles.append({"url": url, "title": title, "source": "Supercell",
+                         "balanceStatus": "provisional" if provisional and "balance" in label else "unclassified"})
+    payload = {"checkedAt": dt.datetime.now(dt.timezone.utc).isoformat(), "articles": articles}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    temporary = OUT.with_suffix(".tmp")
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(OUT)
+
+class Title(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.active = False
+        self.value = ""
+    def handle_starttag(self, tag, attrs):
+        if tag == "title":
+            self.active = True
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.active = False
+    def handle_data(self, data):
+        if self.active:
+            self.value += data
+
+if __name__ == "__main__":
+    main()
